@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruang Teduh — BK Digital buat Mahasiswa</title>
+<meta name="description" content="Check-in mood, jar motivasi, shredder pikiran, pomodoro, soundscape, dan kotak curhat rahasia ke konselor. Tanpa login.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF8F3;--pe:#FFB59E;--co:#F4846B;--ink:#3D2C2E;--mute:#8a6f68;--card:#fff;--soft:#FFE9DF;--r:20px}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:hidden}
+#bg{position:fixed;inset:0;pointer-events:none;z-index:0}
+#bg i{position:absolute;bottom:-60px;border-radius:50%;background:var(--pe);opacity:.22;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-115vh) translateX(30px)}}
+header,main,footer{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between}
+.logo{font-weight:800;font-size:1.35rem;cursor:pointer;display:flex;gap:8px;align-items:center}
+.ic{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
+button{font:inherit;color:inherit}
+.btn{border:0;border-radius:99px;padding:10px 20px;font-weight:800;cursor:pointer;background:var(--co);color:#fff;box-shadow:0 4px 0 #d96b53;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #d96b53}
+.btn.alt{background:var(--soft);color:var(--ink);box-shadow:0 4px 0 #f5cdbd}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+.back{background:none;border:0;cursor:pointer;font-weight:800;color:var(--co);padding:6px 0}
+h1{font-size:2.1rem;line-height:1.15;margin:.3rem 0}
+h2{font-size:1.7rem;margin:.4rem 0 .2rem}
+.sub{color:var(--mute);margin:0 0 16px}
+.card{background:var(--card);border-radius:var(--r);padding:20px;box-shadow:0 8px 24px rgba(244,132,107,.12)}
+.hero{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.blob{width:84px;height:84px;flex:none;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 35% 30%,#ffd9cb,var(--pe));position:relative;animation:float 3.5s ease-in-out infinite}
+.blob:before,.blob:after{content:"";position:absolute;top:36px;width:9px;height:12px;border-radius:50%;background:var(--ink);animation:blink 4s infinite}
+.blob:before{left:24px}.blob:after{right:24px}
+.blob b{position:absolute;left:34px;top:54px;width:16px;height:8px;border-bottom:3px solid var(--ink);border-radius:0 0 16px 16px}
+@keyframes float{50%{transform:translateY(-10px) rotate(3deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{border:0;text-align:left;cursor:pointer;border-radius:var(--r);padding:16px;background:var(--card);box-shadow:0 6px 18px rgba(244,132,107,.12);transition:transform .2s;animation:pop .5s both}
+.tile:hover{transform:translateY(-5px) rotate(-1deg)}
+.tile .ic{width:30px;height:30px;color:var(--co);display:block;margin-bottom:6px}
+.tile b{display:block}.tile small{color:var(--mute)}
+.tile.wide{grid-column:1/-1;background:linear-gradient(120deg,#ffd9cb,var(--pe))}
+.tile.wide .ic{color:var(--ink)}.tile.wide small{color:var(--ink)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.95)}}
+section{display:none}section.on{display:block;animation:pop .4s both}
+.moods{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.mood{border:2px solid transparent;background:var(--card);border-radius:var(--r);padding:14px 6px;cursor:pointer;font-weight:800;transition:.2s}
+.mood span{display:block;font-size:2.2rem;transition:transform .3s}
+.mood:hover span{transform:scale(1.25) rotate(-8deg)}.mood.on{border-color:var(--co);background:var(--soft)}
+.out{margin-top:14px;display:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.center{text-align:center}
+svg.jar{width:210px;cursor:pointer;display:block;margin:0 auto}
+.jar.shake{animation:wob .6s}
+@keyframes wob{25%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}75%{transform:rotate(-3deg)}}
+.paper{background:#fffdf7;border:2px dashed var(--pe);border-radius:14px;padding:16px;margin:14px auto;max-width:440px;font-weight:600;transform-origin:top;animation:unroll .7s both}
+@keyframes unroll{from{transform:scaleY(0) rotate(-4deg);opacity:0}}
+.fav{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--soft);font-size:.92rem}
+textarea,input,select{width:100%;font:inherit;border:2px solid var(--soft);border-radius:14px;padding:11px 14px;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:130px}
+label.f{display:block;font-weight:800;margin:12px 0 4px}
+#sBox{position:relative}
+.strip{position:absolute;top:0;overflow:hidden;background:#fff;border:1px solid var(--soft);animation:fall 1.3s var(--d) forwards ease-in}
+.strip div{padding:11px 14px;white-space:pre-wrap;word-break:break-word}
+@keyframes fall{to{transform:translateY(240px) rotate(var(--r));opacity:0}}
+#sBox.burn textarea{animation:burn 1.6s forwards}
+@keyframes burn{30%{filter:sepia(1) brightness(.8)}to{filter:sepia(1) brightness(.2);opacity:0;transform:scale(.9) translateY(-20px)}}
+.ash{position:absolute;color:#6b5a55;font-size:20px;pointer-events:none;animation:ash 1.8s forwards}
+@keyframes ash{to{transform:translate(var(--x),-110px);opacity:0}}
+.col{margin-top:14px}.col h3{margin:0 0 6px;font-size:1rem}
+.task{display:flex;gap:10px;align-items:center;padding:8px 10px;background:var(--bg);border-radius:12px;margin-bottom:6px}
+.task input{width:20px;height:20px;accent-color:var(--co);flex:none}
+.task.done span{text-decoration:line-through;opacity:.5}
+.task button{margin-left:auto;border:0;background:none;cursor:pointer;opacity:.5}
+.bar{height:12px;background:var(--soft);border-radius:99px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pe),var(--co));border-radius:99px;transition:width .6s}
+.ring{width:210px;display:block;margin:10px auto}
+.time{font-size:2.8rem;font-weight:800;text-align:center;margin:-138px 0 100px;pointer-events:none}
+.snd{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}
+.snd .btn{background:var(--soft);color:var(--ink);box-shadow:0 4px 0 #f5cdbd}.snd .btn.on{background:var(--co);color:#fff;box-shadow:0 4px 0 #d96b53}
+.orb{width:160px;height:160px;border-radius:50%;margin:24px auto;background:radial-gradient(circle at 35% 30%,#fff,var(--pe));display:grid;place-items:center;font-size:2.2rem;font-weight:800;transition:transform 4s ease-in-out;box-shadow:0 0 40px rgba(244,132,107,.35)}
+.dots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.dot{width:46px;height:46px;border-radius:50%;border:3px solid var(--pe);background:#fff;cursor:pointer;font-size:1.3rem;transition:.2s}
+.dot.on{background:var(--co);border-color:var(--co);transform:scale(1.12)}
+.batt{width:200px;height:84px;border:6px solid var(--ink);border-radius:18px;margin:14px auto;position:relative;padding:5px}
+.batt:after{content:"";position:absolute;right:-16px;top:24px;width:10px;height:26px;background:var(--ink);border-radius:0 6px 6px 0}
+.batt i{display:block;height:100%;width:50%;border-radius:10px;transition:width .3s,background .3s}
+input[type=range]{padding:0;accent-color:var(--co)}
+.info{background:var(--soft);border-left:6px solid var(--co);margin-bottom:14px}
+.info ul{padding-left:18px;margin:8px 0 0}.info li{margin-bottom:6px}
+.hist{padding:10px 0;border-bottom:1px solid var(--soft);font-size:.92rem}
+.tag{display:inline-block;background:var(--soft);border-radius:99px;padding:1px 10px;font-size:.8rem;font-weight:800}
+.err{color:#b4513f;font-weight:800}
+footer{text-align:center;color:var(--mute);font-size:.85rem;padding-bottom:40px}
+footer button.lk{border:0;background:none;cursor:pointer;opacity:.5}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,90px);background:var(--ink);color:#fff;padding:10px 20px;border-radius:99px;z-index:20;transition:transform .35s;max-width:90vw;text-align:center}
+#toast.on{transform:translate(-50%,0)}
+.sp{position:fixed;pointer-events:none;z-index:30;font-size:22px;animation:sp .9s forwards}
+@keyframes sp{to{transform:translate(var(--x),var(--y)) scale(.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<header>
+  <div class="logo" id="home"><span id="lg"></span> Ruang Teduh</div>
+  <span class="tag">Tanpa login • Gratis</span>
+</header>
+<main>
+
+<section id="beranda" class="on">
+  <div class="hero"><div class="blob"><b></b></div><div><h1>Hai, lagi gimana?</h1><p class="sub" style="margin:0">Ruang aman buat napas dulu. Pilih apa aja yang kamu butuhin hari ini.</p></div></div>
+  <div class="grid" id="tiles"></div>
+</section>
+
+<section id="mood">
+  <button class="back" data-go="beranda">← Beranda</button>
+  <h2>Mood Check-In</h2><p class="sub">Nggak ada jawaban salah. Pilih yang paling nempel sama perasaanmu.</p>
+  <div class="moods" id="moods"></div>
+  <div class="card out" id="moodOut" aria-live="polite"></div>
+</section>
+
+<section id="jar">
+  <button class="back" data-go="beranda">← Beranda</button>
+  <h2>Jar Motivasi</h2><p class="sub">Klik toplesnya, ambil satu kertas buat hari ini.</p>
+  <div class="card center">
+    <svg class="jar" id="jarSvg" viewBox="0 0 200 240" role="button" aria-label="Ambil kertas afirmasi" tabindex="0">
+      <rect x="55" y="14" width="90" height="26" rx="8" fill="#F4846B"/>
+      <path d="M62 40h76v14c24 10 34 30 34 56v90a22 22 0 0 1-22 22H50a22 22 0 0 1-22-22v-90c0-26 10-46 34-56z" fill="#fff" stroke="#FFB59E" stroke-width="5" fill-opacity=".7"/>
+      <g id="rolls"></g>
+      <path d="M48 100c0 40 0 70 6 100" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".8"/>
+    </svg>
+    <div id="jarOut"></div>
+  </div>
+  <div class="card" style="margin-top:12px"><b>⭐ Favoritku</b><div id="favs"></div></div>
+</section>
+
+<section id="shred">
+  <button class="back" data-go="beranda">← Beranda</button>
+  <h2>Buang Kertas Pikiran</h2><p class="sub">Tulis apa pun yang bikin sesek. Nggak disimpan, nggak dibaca siapa-siapa.</p>
+  <div class="card">
+    <div id="sBox"><textarea id="sTxt" placeholder="Hal yang lagi bikin stres..."></textarea></div>
+    <div class="row"><button class="btn" id="bShred">✂️ Hancurkan</button><button class="btn alt" id="bBurn">🔥 Bakar jadi abu</button></div>
+    <p id="sMsg" style="font-weight:800;margin:12px 0 0" aria-live="polite"></p>
+  </div>
+</section>
+
+<section id="tugas">
+  <button class="back" data-go="beranda">← Beranda</button>
+  <h2>Checklist Anti-Burnout</h2><p class="sub">Nggak semua harus beres hari ini. Pilih yang paling penting.</p>
+  <div class="card">
+    <div class="bar"><i id="pbar"></i></div><div id="ptxt" class="sub" style="margin:0"></div>
+    <div class="row"><input id="tIn" placeholder="Tugas baru..." style="flex:1;min-width:140px;width:auto"><select id="tCat" style="width:auto"><option value="w">Wajib Hari Ini</option><option value="c">Cicil Pelan-Pelan</option><option value="n">Bisa Nanti</option></select><button class="btn" id="tAdd">Tambah</button></div>
+    <div id="tLists"></div>
+  </div>
+</section>
+
+<section id="pomo">
+  <button class="back" data-go="beranda">← Beranda</button>
+  <h2>Pomodoro Santai</h2><p class="sub">Tanpa alarm yang bikin kaget. Selesai cuma ada notifikasi lembut.</p>
+  <div class="card center">
+    <div class="row" style="justify-content:center" id="pModes"></div>
+    <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#FFE9DF" stroke-width="10"/><circle id="pr" cx="60" cy="60" r="52" fill="none" stroke="#F4846B" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset .3s linear"/></svg>
+    <div class="time" id="pt">25:00</div>
+    <div class="row" style="justify-content:center"><button class="btn" id="pGo">Mulai</button><button class="btn alt" id="pRst">Reset</button></div>
+  </div>
+</section>
+
+<section id="sound">
+  <button class="back" data-go="beranda">← Beranda</button>
+  <h2>Soundscape</h2><p class="sub">Suara ambient dibuat langsung di browser. Pakai headset biar makin enak.</p>
+  <div class="card">
+    <div class="snd" id="sndBtns"></div>
+    <label class="f" for="vol">Volume</label><input type="range" id="vol" min="0" max="100" value="50">
+  </div>
+</section>
+
+<section id="napas">
+  <button class="back" data-go="beranda">← Beranda</button>
+  <h2>Breathing Bubble 4-7-8</h2><p class="sub">Tarik 4 detik, tahan 7 detik, embuskan 8 detik. Tiga putaran, sekitar 1 menit.</p>
+  <div class="card center"><div class="orb" id="orb">🌸</div><h3 id="bph" style="margin:0 0 4px">Siap?</h3><p class="sub" id="bcnt">Duduk nyaman, bahu turun.</p><button class="btn" id="bGo">Mulai</button></div>
+</section>
+
+<section id="ground">
+  <button class="back" data-go="beranda">← Beranda</button>
+  <h2>Grounding 5-4-3-2-1</h2><p class="sub">Tarik pikiranmu balik ke sini. Sebut dalam hati, lalu tap satu lingkaran per hal.</p>
+  <div class="card center" id="gBox"></div>
+</section>
+
+<section id="baterai">
+  <button class="back" data-go="beranda">← Beranda</button>
+  <h2>Battery Level Check</h2><p class="sub">Sisa energi mental dan sosialmu hari ini berapa persen?</p>
+  <div class="card center">
+    <div class="batt"><i id="bf"></i></div>
+    <div style="font-size:2.2rem;font-weight:800" id="bpct">50%</div>
+    <input type="range" id="bR" min="0" max="100" value="50" aria-label="Level baterai">
+    <div id="bAdv" style="text-align:left;margin-top:14px"></div>
+  </div>
+</section>
+
+<section id="curhat">
+  <button class="back" data-go="beranda">← Beranda</button>
+  <h2>Kotak Curhat Rahasia</h2><p class="sub">Cerita ke konselor manusia, bukan bot.</p>
+  <div class="card info">
+    <b>Ruang Aman &amp; Dijamin Rahasia (Asas Kerahasiaan Kode Etik BK)</b>
+    <ul>
+      <li><b>100% Manusia, Tanpa AI:</b> Ceritamu tidak dibaca atau dibalas oleh bot/AI. Pesanmu masuk langsung ke kotak masuk konselor dan dibalas secara personal ke emailmu maksimal 1x24 jam.</li>
+      <li><b>Privasi Terjaga:</b> Sesuai kode etik Bimbingan dan Konseling (ABKIN), seluruh identitas dan isi ceritamu bersifat rahasia dan tidak akan disebarkan ke pihak mana pun tanpa izinmu.</li>
+      <li><b>Pengecualian Darurat:</b> Kerahasiaan hanya dapat dibuka apabila terdapat situasi darurat yang mengancam keselamatan jiwamu atau orang lain, semata-mata demi menyelamatkan dan melindungimu.</li>
+    </ul>
+  </div>
+  <div class="card" id="cForm">
+    <form id="f" novalidate>
+      <label class="f" for="cn">Nama panggilan / inisial (boleh anonim)</label><input id="cn" maxlength="40" placeholder="Misal: Nay">
+      <label class="f" for="ce">Alamat Gmail aktif (wajib, buat balasan konselor)</label><input id="ce" type="email" required placeholder="kamu@gmail.com">
+      <label class="f" for="ct">Kategori topik</label>
+      <select id="ct"><option>Akademik &amp; Skripsi</option><option>Burnout &amp; Capek Mental</option><option>Relasi &amp; Pertemanan</option><option>Keluarga</option><option>Quarter-Life Crisis</option><option>Lainnya</option></select>
+      <label class="f" for="cs">Ceritamu</label><textarea id="cs" required maxlength="3000" placeholder="Tulis bebas, pelan-pelan aja..."></textarea>
+      <input type="text" name="_gotcha" id="hp" tabindex="-1" autocomplete="off" style="display:none">
+      <p class="err" id="cErr" role="alert"></p>
+      <button class="btn" id="cBtn" type="submit">Kirim Cerita dengan Aman</button>
+    </form>
+  </div>
+  <div class="card center" id="cOk" style="display:none"><div style="font-size:3rem">💌</div><h3>Ceritamu sudah diterima konselor</h3><p class="sub">Terima kasih sudah berani cerita. Balasan akan dikirim ke emailmu maksimal 1x24 jam. Cek folder Spam juga ya.</p><button class="btn" id="cAgain">Tulis lagi</button></div>
+  <div class="card" style="margin-top:12px"><b>📖 Riwayat Ceritaku</b><div id="hist"></div></div>
+</section>
+
+</main>
+<footer>
+  <p>Lagi darurat atau ingin menyakiti diri? Hubungi orang terdekat, layanan kesehatan jiwa Kemenkes di <b>119 ext. 8</b>, atau <b>112</b>.</p>
+  <button class="lk" id="lock" aria-label="Mode konselor">🔒</button>
+  <div id="cm" style="display:none;text-align:left" class="card"></div>
+</footer>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const P={smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',jar:'<path d="M8 3h8M9 3v2M15 3v2M6 8a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/>',cut:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/>',list:'<path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/>',timer:'<path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/>',head:'<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',wind:'<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2M9.6 4.6A2 2 0 1 1 11 8H2M12.6 19.4A2 2 0 1 0 14 16H2"/>',leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10ZM2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',bat:'<rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2M6 11v2M10 11v2"/>',mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24">${P[n]}</svg>`;
+$('#lg').innerHTML=ic('heart');
+const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+function spark(x,y,em=['✨','🍑','💖','🌸']){for(let i=0;i<9;i++){const s=document.createElement('span');s.className='sp';s.textContent=em[i%em.length];s.style.cssText=`left:${x}px;top:${y}px;--x:${(Math.random()-.5)*160}px;--y:${-30-Math.random()*110}px`;document.body.appendChild(s);setTimeout(()=>s.remove(),950)}}
+const mid=e=>{const r=e.currentTarget.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+
+/* latar partikel */
+for(let i=0;i<14;i++){const e=document.createElement('i'),z=8+Math.random()*26;e.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${14+Math.random()*16}s;animation-delay:${-Math.random()*20}s`;$('#bg').appendChild(e)}
+
+/* navigasi */
+function stopAll(){sStop();bReset();pStop();pleft=PM[pm][1];pDraw()}
+function show(id){stopAll();$$('section').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo({top:0});
+  if(id==='tugas')renderT();if(id==='ground')gStart();if(id==='curhat')renderH();if(id==='jar')renderFav();if(id==='baterai')battery()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
+$('#home').onclick=()=>show('beranda');
+const FEAT=[['mood','smile','Mood Check-In','Cek perasaanmu'],['jar','jar','Jar Motivasi','Ambil afirmasi'],['shred','cut','Buang Pikiran','Shredder & bakar'],['tugas','list','Anti-Burnout','Checklist ringan'],['pomo','timer','Pomodoro','Fokus tanpa panik'],['sound','head','Soundscape','Suara menenangkan'],['napas','wind','Napas 4-7-8','Redain cemas'],['ground','leaf','Grounding','5-4-3-2-1'],['baterai','bat','Cek Baterai','Sisa energimu']];
+$('#tiles').innerHTML=FEAT.map(([id,i,t,s],n)=>`<button class="tile" style="animation-delay:${n*50}ms" data-go="${id}">${ic(i)}<b>${t}</b><small>${s}</small></button>`).join('')+`<button class="tile wide" data-go="curhat">${ic('mail')}<b>Kotak Curhat Rahasia</b><small>Cerita langsung ke konselor manusia, dibalas ke emailmu</small></button>`;
+
+/* 1 mood */
+const MOODS=[['😮‍💨','Capek Banget','Capek itu nyata, dan kamu udah berusaha keras. Istirahat bukan berarti males.','baterai','Cek baterai mentalku'],['🌀','Overthinking','Kepala lagi rame banget ya. Coba tarik pelan ke saat ini dulu.','ground','Coba grounding'],['😰','Cemas','Deg-degan dan gelisah itu nggak enak. Kamu nggak lebay, napas dulu yuk.','napas','Latihan napas'],['😐','Biasa Aja','Hari yang biasa aja juga sah. Cek diri kayak gini aja udah bagus.','tugas','Rapiin tugas ringan'],['🙂','Lumayan Oke','Seneng dengernya. Nikmatin rasa oke ini, sekecil apa pun.','jar','Ambil afirmasi']];
+$('#moods').innerHTML=MOODS.map((m,i)=>`<button class="mood" data-i="${i}"><span>${m[0]}</span>${m[1]}</button>`).join('');
+$$('.mood').forEach(b=>b.onclick=e=>{const m=MOODS[b.dataset.i];$$('.mood').forEach(x=>x.classList.remove('on'));b.classList.add('on');spark(...mid(e),[m[0],'✨']);
+  const o=$('#moodOut');o.style.display='block';o.style.animation='none';o.offsetWidth;o.style.animation='';
+  o.innerHTML=`<p style="margin:0">${m[2]}</p><div class="row"><button class="btn" data-go="${m[3]}">${m[4]}</button><button class="btn alt" data-go="curhat">Curhat ke konselor</button></div>`});
+
+/* 2 jar */
+const Q=["Skripsi yang baik adalah skripsi yang selesai, bukan yang sempurna di kepala.","Revisi bukan berarti kamu gagal, cuma lagi diajak bikin karyamu lebih matang.","Istirahat 30 menit nggak bikin masa depanmu hancur kok, malah bikin otakmu waras lagi.","Nggak apa-apa jalan pelan, asal jangan berhenti total. Satu paragraf hari ini tetap progres.","Timeline orang beda-beda. Kamu nggak telat, kamu lagi di jalurmu sendiri.","Overthinking soal besok cuma nyuri energi yang seharusnya bisa dipakai buat bernapas hari ini.","Kamu berhak bilang 'capek' tanpa harus merasa bersalah atau dibandingin sama perjuangan orang lain.","Quarter-life crisis itu wajar. Bingung mau ke mana artinya kamu peduli sama hidupmu.","Nggak semua ekspektasi orang lain harus kamu penuhi hari ini. Pilih yang paling penting buat kamu.","Nilai IPK penting, tapi kesehatan mentalmu jauh lebih mahal harganya.","Kalau hari ini cuma sanggup bertahan dan makan teratur, itu sudah cukup hebat.","Kamu udah ngelewatin banyak hari berat sebelumnya, fase yang ini juga pasti lewat."];
+$('#rolls').innerHTML=['#FFB59E','#F4846B','#ffd9a8','#f7c6d9','#fbe3b0','#ffc4b0','#f9a98f'].map((c,i)=>`<rect x="${52+(i%4)*26}" y="${118+Math.floor(i/4)*44+(i%2)*8}" width="46" height="18" rx="9" fill="${c}" transform="rotate(${(i*37%40)-20} ${75+(i%4)*26} ${130+Math.floor(i/4)*44})"/>`).join('');
+let cur='';
+function pick(){const s=$('#jarSvg');s.classList.remove('shake');s.getBoundingClientRect();s.classList.add('shake');spark(...mid({currentTarget:s}));
+  let q;do{q=Q[Math.floor(Math.random()*Q.length)]}while(q===cur);cur=q;
+  $('#jarOut').innerHTML=`<div class="paper">${esc(q)}</div><button class="btn alt" id="sv">⭐ Simpan ke Favorit</button>`;
+  $('#sv').onclick=()=>{const f=ls.get('rt_fav',[]);if(!f.includes(cur)){f.push(cur);ls.set('rt_fav',f);toast('Disimpan ke favorit');renderFav()}else toast('Sudah ada di favorit')}}
+$('#jarSvg').onclick=pick;$('#jarSvg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}};
+function renderFav(){const f=ls.get('rt_fav',[]);$('#favs').innerHTML=f.length?f.map((q,i)=>`<div class="fav"><span>${esc(q)}</span><button class="back" data-d="${i}" aria-label="Hapus">✕</button></div>`).join(''):'<p class="sub" style="margin:6px 0 0">Belum ada. Ambil kertas dulu ya.</p>';
+  $$('#favs [data-d]').forEach(b=>b.onclick=()=>{f.splice(b.dataset.d,1);ls.set('rt_fav',f);renderFav()})}
+
+/* audio helper */
+let AC,MG,vol=.5;
+function ac(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.connect(AC.destination)}MG.gain.value=vol;if(AC.state==='suspended')AC.resume();return AC}
+function nz(brown){const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;if(brown){l=(l+.02*w)/1.02;d[i]=l*3.5}else d[i]=w*.5}const s=AC.createBufferSource();s.buffer=b;s.loop=true;s.start();return s}
+function blip(f,dur,g){const o=AC.createOscillator(),n=AC.createGain();o.frequency.value=f;n.gain.setValueAtTime(g,AC.currentTime);n.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+dur);o.connect(n);n.connect(MG);o.start();o.stop(AC.currentTime+dur)}
+
+/* 3 shredder */
+$('#bShred').onclick=()=>{const t=$('#sTxt').value.trim();if(!t)return toast('Tulis dulu bebannya');
+  const ta=$('#sTxt'),w=ta.offsetWidth,h=ta.offsetHeight,n=10,box=$('#sBox');ta.style.visibility='hidden';
+  for(let i=0;i<n;i++){const s=document.createElement('div');s.className='strip';s.style.cssText=`left:${i*w/n}px;width:${w/n}px;height:${h}px;--r:${(Math.random()-.5)*50}deg;--d:${i*70}ms`;const d=document.createElement('div');d.style.cssText=`width:${w}px;margin-left:${-i*w/n}px`;d.textContent=t;s.appendChild(d);box.appendChild(s)}
+  try{ac();const s=AC.createBufferSource(),b=AC.createBuffer(1,AC.sampleRate*.8,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)*(i%900<450?1:.3);s.buffer=b;const g=AC.createGain();g.gain.value=.25;s.connect(g);g.connect(MG);s.start()}catch{}
+  setTimeout(()=>done('Udah dicacah halus. Satu beban kurang. Tarik napas pelan.'),1900)};
+$('#bBurn').onclick=()=>{const t=$('#sTxt').value.trim();if(!t)return toast('Tulis dulu bebannya');const box=$('#sBox');box.classList.add('burn');
+  for(let i=0;i<22;i++){const a=document.createElement('span');a.className='ash';a.textContent=['•','·','✦'][i%3];a.style.cssText=`left:${10+Math.random()*80}%;top:${30+Math.random()*50}%;--x:${(Math.random()-.5)*80}px;animation-delay:${Math.random()*.8}s`;box.appendChild(a)}
+  try{ac();const n=nz(),f=AC.createBiquadFilter(),g=AC.createGain();f.type='highpass';f.frequency.value=2500;g.gain.setValueAtTime(.3,AC.currentTime);g.gain.linearRampToValueAtTime(0,AC.currentTime+1.6);n.connect(f);f.connect(g);g.connect(MG);setTimeout(()=>n.stop(),1700)}catch{}
+  setTimeout(()=>done('Jadi abu. Udah dilepas, kamu nggak harus megang itu lagi.'),2000)};
+function done(m){const b=$('#sBox');b.classList.remove('burn');b.innerHTML='<textarea id="sTxt" placeholder="Hal yang lagi bikin stres..."></textarea>';$('#sMsg').textContent=m;spark(innerWidth/2,innerHeight/2,['🕊️','✨','🌸'])}
+
+/* 4 tugas */
+const CATS={w:'Wajib Hari Ini (maks 3)',c:'Cicil Pelan-Pelan',n:'Bisa Nanti'},PR=['Satu beres, mantap! 🎉','Pelan tapi pasti, keren.','Kamu hebat, serius.','Tercentang! Boleh minum dulu.'];
+let T=ls.get('rt_t',[]);
+function renderT(){const dn=T.filter(x=>x.d).length;$('#pbar').style.width=(T.length?dn/T.length*100:0)+'%';$('#ptxt').textContent=T.length?`${dn} dari ${T.length} tugas beres`:'Belum ada tugas. Mulai dari yang kecil.';
+  $('#tLists').innerHTML=Object.keys(CATS).map(k=>`<div class="col"><h3>${CATS[k]}</h3>${T.map((x,i)=>x.c===k?`<div class="task ${x.d?'done':''}"><input type="checkbox" data-i="${i}" ${x.d?'checked':''} aria-label="selesai"><span>${esc(x.t)}</span><button data-x="${i}" aria-label="Hapus">✕</button></div>`:'').join('')||'<p class="sub" style="margin:0">Kosong.</p>'}</div>`).join('');
+  $$('#tLists input').forEach(c=>c.onchange=e=>{const x=T[c.dataset.i];x.d=c.checked;ls.set('rt_t',T);if(x.d){spark(...mid(e));toast(PR[Math.floor(Math.random()*PR.length)])}renderT()});
+  $$('#tLists [data-x]').forEach(b=>b.onclick=()=>{T.splice(b.dataset.x,1);ls.set('rt_t',T);renderT()})}
+$('#tAdd').onclick=()=>{const t=$('#tIn').value.trim(),c=$('#tCat').value;if(!t)return;
+  if(c==='w'&&T.filter(x=>x.c==='w'&&!x.d).length>=3)return toast('Wajib hari ini maksimal 3, pindah ke Cicil dulu ya');
+  T.push({t:t.slice(0,120),c,d:false});ls.set('rt_t',T);$('#tIn').value='';renderT()};
+$('#tIn').onkeydown=e=>{if(e.key==='Enter')$('#tAdd').click()};
+
+/* 5 pomodoro */
+const PM={f:['Fokus 25 Menit',1500],i:['Istirahat 5 Menit',300],n:['Napas Sejenak 1 Menit',60]};let pm='f',pend=0,pleft=1500,piv=null;
+$('#pModes').innerHTML=Object.keys(PM).map(k=>`<button class="btn alt" data-m="${k}">${PM[k][0]}</button>`).join('');
+function pDraw(){const t=Math.ceil(pleft),m=Math.floor(t/60),s=t%60;$('#pt').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('#pr').style.strokeDashoffset=326.7*(1-pleft/PM[pm][1]);$$('#pModes .btn').forEach(b=>b.classList.toggle('on',b.dataset.m===pm))}
+function pStop(){clearInterval(piv);piv=null;$('#pGo').textContent='Mulai'}
+$$('#pModes .btn').forEach(b=>b.onclick=()=>{pStop();pm=b.dataset.m;pleft=PM[pm][1];pDraw()});
+$('#pGo').onclick=()=>{if(piv){pleft=Math.max(0,(pend-Date.now())/1000);pStop();return pDraw()}
+  pend=Date.now()+pleft*1000;$('#pGo').textContent='Jeda';
+  piv=setInterval(()=>{pleft=Math.max(0,(pend-Date.now())/1000);pDraw();if(pleft<=0){pStop();pleft=PM[pm][1];pDraw();toast(pm==='f'?'Sesi fokus selesai. Boleh rehat sebentar 🍑':'Waktunya lanjut pelan-pelan 🌸');spark(innerWidth/2,innerHeight/2)}},250)};
+$('#pRst').onclick=()=>{pStop();pleft=PM[pm][1];pDraw()};pDraw();
+
+/* 6 soundscape */
+let sc=null,scn=null,tm=[];
+const SC={rain:['🌧️ Hujan Rintik',()=>{const n=nz(),f=AC.createBiquadFilter(),g=AC.createGain();f.type='highpass';f.frequency.value=1200;g.gain.value=.5;n.connect(f);f.connect(g);g.connect(MG);const dr=()=>{blip(1500+Math.random()*2500,.06,.04);tm.push(setTimeout(dr,80+Math.random()*220))};dr();return[n]}],
+cafe:['☕ Kafe Malam',()=>{const n=nz(true),f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';f.frequency.value=600;g.gain.value=.9;n.connect(f);f.connect(g);g.connect(MG);const ck=()=>{blip(2200+Math.random()*1500,.35,.05);tm.push(setTimeout(ck,1500+Math.random()*3500))};ck();return[n]}],
+sea:['🌊 Gelombang Laut',()=>{const n=nz(true),f=AC.createBiquadFilter(),g=AC.createGain(),l=AC.createOscillator(),d=AC.createGain();f.type='lowpass';f.frequency.value=700;g.gain.value=.5;l.frequency.value=.1;d.gain.value=.4;l.connect(d);d.connect(g.gain);n.connect(f);f.connect(g);g.connect(MG);l.start();return[n,l]}],
+lofi:['🎧 Lo-Fi Drone',()=>{const f=AC.createBiquadFilter(),g=AC.createGain(),l=AC.createOscillator(),d=AC.createGain();f.type='lowpass';f.frequency.value=700;g.gain.value=.5;l.frequency.value=.08;d.gain.value=250;l.connect(d);d.connect(f.frequency);f.connect(g);g.connect(MG);l.start();const o=[110,130.8,164.8,196,220.5].map(x=>{const q=AC.createOscillator();q.type='triangle';q.frequency.value=x;q.detune.value=(Math.random()-.5)*14;q.connect(f);q.start();return q});return[l,...o]}]};
+$('#sndBtns').innerHTML=Object.keys(SC).map(k=>`<button class="btn" data-s="${k}">${SC[k][0]}</button>`).join('');
+function sStop(){tm.forEach(clearTimeout);tm=[];if(scn)scn.forEach(x=>{try{x.stop()}catch{}});scn=null;sc=null;$$('#sndBtns .btn').forEach(b=>b.classList.remove('on'))}
+$$('#sndBtns .btn').forEach(b=>b.onclick=()=>{const k=b.dataset.s,was=sc===k;sStop();if(was)return;ac();sc=k;scn=SC[k][1]();b.classList.add('on')});
+$('#vol').oninput=e=>{vol=e.target.value/100;if(MG)MG.gain.value=vol};
+
+/* 7 napas */
+let bto,biv,bon=false;
+const BP=[['Tarik napas',4,1.5],['Tahan',7,1.5],['Embuskan',8,1]];
+function bReset(){clearTimeout(bto);clearInterval(biv);bon=false;$('#bGo').textContent='Mulai';$('#bph').textContent='Siap?';$('#bcnt').textContent='Duduk nyaman, bahu turun.';$('#orb').style.transitionDuration='1s';$('#orb').style.transform='scale(1)';$('#orb').textContent='🌸'}
+function bph(i){if(!bon)return;if(i>=9){bReset();$('#bph').textContent='Selesai 🌿';$('#bcnt').textContent='Gimana rasanya sekarang? Pelan-pelan aja.';return}
+  const[t,d,s]=BP[i%3];let c=d;$('#bph').textContent=t;$('#orb').style.transitionDuration=d+'s';$('#orb').style.transform=`scale(${s})`;$('#orb').textContent=c;$('#bcnt').textContent=`Putaran ${Math.floor(i/3)+1} dari 3`;
+  clearInterval(biv);biv=setInterval(()=>{c--;if(c>0)$('#orb').textContent=c},1000);bto=setTimeout(()=>bph(i+1),d*1000)}
+$('#bGo').onclick=()=>{if(bon)return bReset();bon=true;$('#bGo').textContent='Berhenti';bph(0)};
+
+/* 8 grounding */
+const GS=[[5,'LIHAT','👀'],[4,'SENTUH','✋'],[3,'DENGAR','👂'],[2,'CIUM','👃'],[1,'RASAKAN (kecap)','👅']];let gi=0;
+function gStart(){gi=0;gRender()}
+function gRender(){const g=$('#gBox');if(gi>=5){g.innerHTML='<div style="font-size:3rem">🌿</div><h3>Kamu udah balik ke saat ini</h3><p class="sub">Bagus banget. Kalau masih sesek, ulangi atau coba latihan napas.</p><div class="row" style="justify-content:center"><button class="btn" id="gAg">Ulangi</button><button class="btn alt" data-go="napas">Latihan napas</button></div>';$('#gAg').onclick=gStart;return}
+  const[n,t,e]=GS[gi];g.innerHTML=`<p class="sub" style="margin:0">Langkah ${gi+1} dari 5</p><h3 style="font-size:1.4rem;margin:6px 0">Sebut <b style="color:var(--co)">${n}</b> hal yang bisa kamu ${t}</h3><div class="dots">${Array.from({length:n},()=>`<button class="dot" aria-label="tandai">${e}</button>`).join('')}</div><button class="btn" id="gNx" disabled>Lanjut</button>`;
+  $$('.dot').forEach(d=>d.onclick=ev=>{d.classList.toggle('on');if(d.classList.contains('on'))spark(...mid(ev),[e]);$('#gNx').disabled=!$$('.dot').every(x=>x.classList.contains('on'))});$('#gNx').onclick=()=>{gi++;gRender()}}
+
+/* 9 baterai */
+const AD=[[20,'Mode Hemat Daya 🪫','Hari ini prioritas cuma bertahan.',['Tidur atau rebahan tanpa layar','Makan dan minum yang cukup','Batalin atau tunda yang bisa ditunda','Kasih tahu orang dekat kamu lagi low']],[40,'Hampir Habis 😮‍💨','Masih bisa jalan, tapi pelan.',['Kerjain 1 tugas kecil aja','Jalan santai 10 menit','Dengerin soundscape sambil istirahat','Kurangin interaksi yang menguras']],[60,'Setengah Penuh 🙂','Lumayan, tapi jaga jangan boros.',['Pakai Pomodoro 25 menit lalu rehat','Ngobrol singkat sama teman dekat','Minum air dan stretching']],[80,'Cukup Segar 😌','Waktu bagus buat cicil yang tertunda.',['Kerjain tugas yang paling bikin kepikiran','Olahraga ringan','Hubungi teman yang udah lama nggak ngobrol']],[100,'Penuh Daya ⚡','Mantap, tapi tetap sisain buat besok.',['Manfaatin buat hal yang kamu suka','Bantu teman kalau mau','Tetap jadwalin istirahat']]];
+function battery(){const v=+$('#bR').value,a=AD.find(x=>v<=x[0]);$('#bpct').textContent=v+'%';const f=$('#bf');f.style.width=v+'%';f.style.background=`hsl(${v*.4+5} 85% 65%)`;
+  $('#bAdv').innerHTML=`<b>${a[1]}</b><p class="sub" style="margin:2px 0 6px">${a[2]}</p><ul style="margin:0;padding-left:20px">${a[3].map(x=>`<li>${x}</li>`).join('')}</ul>`}
+$('#bR').oninput=battery;battery();
+
+/* 10 curhat via Formspree */
+const FS='https://formspree.io/f/xgakgnpv';
+function renderH(){const h=ls.get('rt_h',[]);$('#hist').innerHTML=h.length?h.slice().reverse().map(x=>`<div class="hist"><span class="tag">${esc(x.topik)}</span> <span class="tag" style="background:#e5f5e3">${esc(x.status)}</span><br><small>${esc(x.tgl)}</small><br>${esc(x.cerita.slice(0,120))}${x.cerita.length>120?'…':''}</div>`).join(''):'<p class="sub" style="margin:6px 0 0">Belum ada cerita terkirim.</p>'}
+$('#f').onsubmit=async e=>{e.preventDefault();const err=$('#cErr');err.textContent='';
+  const nama=$('#cn').value.trim()||'Anonim',email=$('#ce').value.trim(),topik=$('#ct').value,cerita=$('#cs').value.trim();
+  if($('#hp').value)return;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return err.textContent='Isi alamat email yang valid ya, biar konselor bisa balas.';
+  if(cerita.length<10)return err.textContent='Ceritanya masih terlalu singkat, tulis sedikit lebih banyak ya.';
+  const b=$('#cBtn');b.disabled=true;b.textContent='Mengirim...';
+  try{const r=await fetch(FS,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({name:nama,email,topik,cerita,_subject:'Curhat Ruang Teduh: '+topik})});
+    if(!r.ok)throw 0;
+    const h=ls.get('rt_h',[]);h.push({nama,email,topik,cerita,status:'Terkirim ke Konselor',tgl:new Date().toLocaleString('id-ID')});ls.set('rt_h',h);
+    $('#cForm').style.display='none';$('#cOk').style.display='block';$('#f').reset();spark(innerWidth/2,innerHeight/2,['💌','💖','🌸']);renderH()
+  }catch{err.textContent='Ceritamu belum terkirim. Cek koneksi lalu coba lagi. Tulisanmu masih aman di kolom.'}
+  b.disabled=false;b.textContent='Kirim Cerita dengan Aman'};
+$('#cAgain').onclick=()=>{$('#cOk').style.display='none';$('#cForm').style.display='block'};
+
+/* mode konselor */
+$('#lock').onclick=()=>{const c=$('#cm');if(c.style.display==='block'){c.style.display='none';return}
+  c.style.display='block';c.innerHTML='<label class="f" for="pin">PIN Konselor</label><div class="row"><input id="pin" type="password" inputmode="numeric" style="width:140px"><button class="btn" id="pinOk">Buka</button></div><p class="err" id="pinE"></p>';
+  $('#pinOk').onclick=()=>{if($('#pin').value!=='1234')return $('#pinE').textContent='PIN salah.';
+    const h=ls.get('rt_h',[]);c.innerHTML='<b>Log curhat di perangkat ini</b>'+(h.length?h.slice().reverse().map(x=>`<div class="hist"><b>${esc(x.nama)}</b> • ${esc(x.email)} <span class="tag">${esc(x.topik)}</span><br><small>${esc(x.tgl)}</small><p style="margin:6px 0">${esc(x.cerita)}</p><a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(x.email)}&su=${encodeURIComponent('Balasan Ruang Teduh')}">Balas via Gmail</a></div>`).join(''):'<p class="sub">Belum ada log.</p>')}};
+</script>
+</body>
+</html>
